@@ -8,7 +8,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddHttpClient("Bar", client =>
 {
-   client.BaseAddress = new Uri("http://localhost:5274"); 
+   client.BaseAddress = new Uri(builder.Configuration["ApiUrl"] ?? "http://localhost:5274"); 
 });
 
 var app = builder.Build();

@@ -1,0 +1,19 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Himmelbar2.Api/Dockerfile
+    ports:
+      - "5274:8080"
+
+
+  web:
+    build:
+      context: .
+      dockerfile: Himmelbar2.Web/Dockerfile
+    environment:
+      ApiUrl: http://api:8080
+    ports:
+      - "5202:8080"
+    depends_on:
+      - api
