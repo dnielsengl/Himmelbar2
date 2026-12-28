@@ -38,16 +38,16 @@ var OrderService = new OrderService();
 var orders = new System.Collections.Concurrent.ConcurrentBag<Order>();
 var nextOrderId = 0;
 
-app.MapPost("/orders", (int cocktailId, int quantity) =>
+app.MapPost("/orders", (CreateOrderRequest request) =>
 {
-    var cocktail = cocktails.Find(c => c.Id == cocktailId);
+    var cocktail = cocktails.Find(c => c.Id == request.CocktailId);
 
     if (cocktail == null)
     return Results.NotFound();
 
-    var order = new Order();
+    var order = new Order { TableNumber = request.CocktailId};
 
-    if (!OrderService.AddCockTail(order, cocktail, quantity))
+    if (!OrderService.AddCockTail(order, cocktail, request.Quantity))
     return Results.BadRequest("Invalid quantity or insufficient stock");
 
     order.Id = Interlocked.Increment(ref nextOrderId);
@@ -71,3 +71,6 @@ app.MapGet("/orders/{id}", (int id) =>
 });
 
 app.Run();
+
+public record CreateOrderRequest(int TableNumber, int CocktailId, int Quantity);
+
