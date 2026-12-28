@@ -2,4 +2,5 @@
   <Project Path="Himmelbar2.Api/Himmelbar2.Api.csproj" />
   <Project Path="Himmelbar2.Domain/Himmelbar2.Domain.csproj" />
   <Project Path="Himmelbar2.Tests/Himmelbar2.Tests.csproj" />
+  <Project Path="Himmelbar2.Web/Himmelbar2.Web.csproj" />
 </Solution>

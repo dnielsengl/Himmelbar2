@@ -45,7 +45,7 @@ app.MapPost("/orders", (CreateOrderRequest request) =>
     if (cocktail == null)
     return Results.NotFound();
 
-    var order = new Order { TableNumber = request.CocktailId};
+    var order = new Order { TableNumber = request.TableNumber};
 
     if (!OrderService.AddCockTail(order, cocktail, request.Quantity))
     return Results.BadRequest("Invalid quantity or insufficient stock");
