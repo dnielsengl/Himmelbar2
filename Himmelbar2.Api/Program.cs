@@ -1,0 +1,59 @@
+using Himmelbar2.Domain;
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+
+var cocktails = new List<Cocktail>
+{
+    new Cocktail
+    {
+        Id = 1,
+        Name = "Mojito",
+        Price = 85,
+        StockQuantity = 20
+    },
+
+    new Cocktail
+    {
+        Id = 2,
+        Name = "Margarita",
+        Price = 95,
+        StockQuantity = 15
+    }
+};
+
+app.MapGet("/cocktails", () => cocktails);
+
+app.MapGet("/cocktails/{id}", (int id) =>
+{
+    var cocktail = cocktails.Find(c => c.Id == id);
+
+    if (cocktail == null)
+    return Results.NotFound();
+
+    return Results.Ok(cocktail);
+});
+
+var OrderService = new OrderService();
+var orders = new System.Collections.Concurrent.ConcurrentBag<Order>();
+
+app.MapPost("/orders", (int cocktailId, int quantity) =>
+{
+    var cocktail = cocktails.Find(c => c.Id == cocktailId);
+
+    if (cocktail == null)
+    return Results.NotFound();
+
+    var order = new Order();
+
+    if (!OrderService.AddCockTail(order, cocktail, quantity))
+    return Results.BadRequest("Invalid quantity or insufficient stock");
+
+    orders.Add(order);
+
+    return Results.Ok(order);
+});
+
+app.MapGet("/orders", () => orders);
+
+app.Run();
