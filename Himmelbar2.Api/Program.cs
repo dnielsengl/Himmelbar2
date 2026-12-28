@@ -50,8 +50,6 @@ app.MapPost("/orders", (int cocktailId, int quantity) =>
     if (!OrderService.AddCockTail(order, cocktail, quantity))
     return Results.BadRequest("Invalid quantity or insufficient stock");
 
-    orders.Add(order);
-
     order.Id = Interlocked.Increment(ref nextOrderId);
     orders.Add(order);
 
@@ -59,5 +57,17 @@ app.MapPost("/orders", (int cocktailId, int quantity) =>
 });
 
 app.MapGet("/orders", () => orders);
+
+app.MapGet("/orders/{id}", (int id) =>
+{
+    var order = orders.FirstOrDefault(o => o.Id == id);
+
+    if (order == null)
+    {
+        return Results.NotFound();
+    }
+
+    return Results.Ok(order);
+});
 
 app.Run();
