@@ -15,7 +15,7 @@ public class Cocktail
 
     public bool ReduceStock(int quantity)
     {
-        lock (_lock)
+        lock (_lock)  // hvad gør lock den sikre at kun en tråd kan kontrollere og reducere lageret på den samme cocktail object
         {
             if (quantity <= 0 || quantity > StockQuantity)
             return false;

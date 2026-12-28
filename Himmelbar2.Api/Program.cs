@@ -36,6 +36,7 @@ app.MapGet("/cocktails/{id}", (int id) =>
 
 var OrderService = new OrderService();
 var orders = new System.Collections.Concurrent.ConcurrentBag<Order>();
+var nextOrderId = 0;
 
 app.MapPost("/orders", (int cocktailId, int quantity) =>
 {
@@ -51,7 +52,10 @@ app.MapPost("/orders", (int cocktailId, int quantity) =>
 
     orders.Add(order);
 
-    return Results.Ok(order);
+    order.Id = Interlocked.Increment(ref nextOrderId);
+    orders.Add(order);
+
+    return Results.Created($"/orders/{order.Id}", order);
 });
 
 app.MapGet("/orders", () => orders);
