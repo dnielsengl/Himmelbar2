@@ -1,7 +1,22 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@inject IHttpClientFactory HttpClientFactory
 
-<PageTitle>Home</PageTitle>
+<h1>Himmelbar</h1>
 
-<h1>Hello, world!</h1>
+@foreach (var cocktail in cocktails)
+{
+    <p>@cocktail.Name - @cocktail.Price kr. (@cocktail.StockQuantity på lager)</p>
+}
 
-Welcome to your new app.
+@code {
+    private List<CocktailIdto> cocktails = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var http = HttpClientFactory.CreateClient("Bar");
+
+        cocktails = await http.GetFromJsonAsync<List<CocktailIdto>>("/cocktails") ?? new();
+    }
+
+}
