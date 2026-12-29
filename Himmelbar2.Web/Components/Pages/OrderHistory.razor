@@ -1,0 +1,54 @@
+@page "/orderhistory"
+@rendermode InteractiveServer
+@using System.Net.Http.Json
+@using Himmelbar2.Web.Services
+@inject UserSession Session
+@inject IHttpClientFactory ClientFactory
+
+<h3>Mine bestillinger</h3>
+
+@if (!Session.IsLoggedIn)
+{
+    <p>Du skal logge ind</p>
+    <a href="/login">login</a>
+}
+else
+{
+    <p>bestillinger for @Session.Username</p>
+
+    @foreach (var order in orders)
+    {
+        <div>
+            <p class="mb-0 lh-sm">
+                Ordre: @order.Id<br />
+                Tidspunkt: @order.Created.ToLocalTime().ToString("dd-mm-yyyy HH:mm:ss")<br />
+                Bord: @order.Tablenumber<br />
+                Total: @order.TotalPrice<br />
+            </p>
+        </div>
+        <hr />
+    }
+}
+
+@code {
+    private List<OrderDto> orders = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsLoggedIn)
+            return;
+
+        var client = ClientFactory.CreateClient("Bar");
+
+        orders = await client.GetFromJsonAsync<List<OrderDto>>(
+            $"/orders/users/{Session.UserId}") ?? new();
+    }
+
+    public class OrderDto
+    {
+        public int Id {get; set;}
+        public int Tablenumber {get; set;}
+        public decimal TotalPrice {get; set;}
+        public DateTime Created {get; set;}
+    }
+}

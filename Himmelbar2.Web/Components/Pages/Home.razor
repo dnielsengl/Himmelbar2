@@ -9,6 +9,7 @@
 @if (Session.IsLoggedIn)
 {
     <p>Welcome @Session.Username</p>
+    <a href="/orderhistory">Mine bestillinger</a>
 }
 else
 {
@@ -17,17 +18,23 @@ else
 
 @foreach (var cocktail in cocktails)
 {
-    <p>@cocktail.Name - @cocktail.Price kr. (@cocktail.StockQuantity på lager)</p>
+    <p>@cocktail.Name - @cocktail.Price kr. <br /> (@cocktail.StockQuantity på lager)</p>
 
-    <button @onclick="() => OrderAsync(cocktail.Id)">Bestil</button>
+    <button @onclick="() => OrderAsync(cocktail.Id, cocktail.Name)">Bestil</button>
 }
 
-<p>@message</p>
+<h3>Bestillinger:</h3>
+<p class="mb-0 lh-sm">
+    @foreach (var message in messages)
+    {
+        @message<br />
+    }
+</p>
 
 @code {
     private List<CocktailIdto> cocktails = new();
 
-    private string message = "";
+    private List<string> messages = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -36,15 +43,22 @@ else
         cocktails = await http.GetFromJsonAsync<List<CocktailIdto>>("/cocktails") ?? new();
     }
 
-    private async Task OrderAsync(int cocktailId)
+    private async Task OrderAsync(int cocktailId, string cocktailName)
     {
         var http = HttpClientFactory.CreateClient("Bar");
 
-        var order = new { Tablenumber = 1, CocktailId = cocktailId, Quantity = 1};
+        var order = new
+        {
+            Tablenumber = 1,
+            CocktailId = cocktailId,
+            Quantity = 1,
+            UserId = Session.UserId
+        };
 
         var response = await http.PostAsJsonAsync("/orders", order);
 
-        message = response.IsSuccessStatusCode ? "Bestilt!" : "Udsolgt";
-        await OnInitializedAsync();
+        messages.Add(response.IsSuccessStatusCode
+        ? $"{cocktailName} Bestilt!" 
+        : $"Varen {cocktailName} er udsolgt!");
     }
 }

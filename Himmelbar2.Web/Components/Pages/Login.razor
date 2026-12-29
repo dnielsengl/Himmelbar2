@@ -4,6 +4,7 @@
 @using System.Net.Http.Json
 @inject HttpClient Http
 @inject UserSession Session
+@inject NavigationManager Navigation
 
 <h3>Login</h3>
 
@@ -48,6 +49,7 @@
             {
                 Session.UserId = user.UserId;
                 Session.Username = user.Username;
+                Navigation.NavigateTo("/");
                 message = $"Login successful! \nWelcome {Session.Username} (ID: {Session.UserId})";
             }
         }

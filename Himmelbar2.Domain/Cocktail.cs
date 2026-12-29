@@ -12,6 +12,7 @@ public class Cocktail
     // den sørger for at vi ikke kan bestille mere end det vi har på lager
     private readonly object _lock = new();
 
+
     public bool ReduceStock(int quantity)
     {
         lock (_lock)  // hvad gør lock den sikre at kun en tråd kan kontrollere og reducere lageret på den samme cocktail object
