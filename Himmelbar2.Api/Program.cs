@@ -3,6 +3,8 @@ using System.IO.Pipes;
 using System.Text.Json.Schema;
 using Himmelbar2.Api.Persistence;
 using Himmelbar2.Domain;
+using Himmelbar2.Api.DTOs;
+using Himmelbar2.Api.EndPoints;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSingleton<JsonStorage>();
@@ -41,17 +43,7 @@ cocktails = await storage.LoadAsync<List<Cocktail>>(cocktailsPath)
 
 await storage.SaveAsync(cocktailsPath, cocktails);
 
-app.MapGet("/cocktails", () => cocktails);
-
-app.MapGet("/cocktails/{id}", (int id) =>
-{
-    var cocktail = cocktails.Find(c => c.Id == id);
-
-    if (cocktail == null)
-    return Results.NotFound();
-
-    return Results.Ok(cocktail);
-});
+app.MapCocktailEndPoints(cocktails);
 
 var OrderService = new OrderService();
 
