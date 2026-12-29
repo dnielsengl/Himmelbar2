@@ -53,8 +53,14 @@ app.MapGet("/cocktails/{id}", (int id) =>
 });
 
 var OrderService = new OrderService();
-var orders = new System.Collections.Concurrent.ConcurrentBag<Order>();
-var nextOrderId = 0;
+
+var savedOrder = await storage.LoadAsync<List<Order>>(orderPath)
+    ?? new List<Order>();
+var orders = new System.Collections.Concurrent.ConcurrentBag<Order>(savedOrder);
+
+var nextOrderId = orders.Any()
+    ? orders.Max(o => o.Id)
+    : 0;
 
 app.MapPost("/orders", async (CreateOrderRequest request) =>
 {
@@ -71,7 +77,9 @@ app.MapPost("/orders", async (CreateOrderRequest request) =>
     order.Id = Interlocked.Increment(ref nextOrderId);
     orders.Add(order);
 
-    await storage.SaveAsync(cocktailsPath, cocktail);
+    await storage.SaveAsync(cocktailsPath, cocktails);
+
+    await storage.SaveAsync(orderPath, orders);
 
     return Results.Created($"/orders/{order.Id}", order);
 });

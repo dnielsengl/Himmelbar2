@@ -9,7 +9,6 @@ public class Cocktail
     public int Id {get; set;}
 
     public int StockQuantity {get; set;}
-
     // den sørger for at vi ikke kan bestille mere end det vi har på lager
     private readonly object _lock = new();
 
@@ -19,8 +18,6 @@ public class Cocktail
         {
             if (quantity <= 0 || quantity > StockQuantity)
             return false;
-
-            StockQuantity -= quantity;
 
             return true;
         }

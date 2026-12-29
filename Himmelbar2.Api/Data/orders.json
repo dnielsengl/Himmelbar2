@@ -1,0 +1,1 @@
+[{"Id":2,"TableNumber":1,"CreatedAt":"2026-12-29T08:46:45.9993705Z","OrderLines":[{"CocktailId":1,"Quantity":1,"UnitPrice":85,"TotalPrice":85}],"TotalPrice":85},{"Id":1,"TableNumber":1,"CreatedAt":"2026-12-29T08:33:06.2511666Z","OrderLines":[{"CocktailId":1,"Quantity":1,"UnitPrice":85,"TotalPrice":85}],"TotalPrice":85}]
