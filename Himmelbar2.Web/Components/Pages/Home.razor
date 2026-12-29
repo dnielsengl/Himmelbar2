@@ -3,6 +3,7 @@
 @using Himmelbar2.Web.Services
 @inject IHttpClientFactory HttpClientFactory
 @inject UserSession Session
+@inject NavigationManager Navigation
 
 <h1>Himmelbar</h1>
 
@@ -10,26 +11,28 @@
 {
     <p>Welcome @Session.Username</p>
     <a href="/orderhistory">Mine bestillinger</a>
+
+    @foreach (var cocktail in cocktails)
+    {
+    <p>@cocktail.Name - @cocktail.Price kr. <br /> (@cocktail.StockQuantity på lager)</p>
+
+    <button @onclick="() => OrderAsync(cocktail.Id, cocktail.Name)">Bestil</button>
+    }
+
+    <h3>Bestillinger:</h3>
+    <p class="mb-0 lh-sm">
+    @foreach (var message in messages)
+    {
+        @message<br />
+    }
+    </p>
+    <br />
+    <button @onclick="Logout">Log ud</button>
 }
 else
 {
     <a href="/login">Login</a>
 }
-
-@foreach (var cocktail in cocktails)
-{
-    <p>@cocktail.Name - @cocktail.Price kr. <br /> (@cocktail.StockQuantity på lager)</p>
-
-    <button @onclick="() => OrderAsync(cocktail.Id, cocktail.Name)">Bestil</button>
-}
-
-<h3>Bestillinger:</h3>
-<p class="mb-0 lh-sm">
-    @foreach (var message in messages)
-    {
-        @message<br />
-    }
-</p>
 
 @code {
     private List<CocktailIdto> cocktails = new();
@@ -60,5 +63,11 @@ else
         messages.Add(response.IsSuccessStatusCode
         ? $"{cocktailName} Bestilt!" 
         : $"Varen {cocktailName} er udsolgt!");
+    }
+
+    public void Logout()
+    {
+        Session.Logout();
+        Navigation.NavigateTo("/login");
     }
 }

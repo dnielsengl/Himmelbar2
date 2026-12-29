@@ -22,13 +22,53 @@
 
 <p>@message</p>
 
+<div>
+    <a href="/register">Opret ny bruger</a>
+</div>
+
+<button @onclick="() => showResetPassword = !showResetPassword">Glemt adgangskode?</button>
+
+@if (showResetPassword)
+{
+    <h4>Nulstil adgangskode</h4>
+
+    <div><label>Brugernavn</label><input @bind="resetUsername"/></div>
+
+    <div><label>Ny adgangskode</label><input type="password" @bind="newPassword"/></div>
+
+    <button @onclick="ResetPasswordAsync">Nulstil adgangskode</button>
+
+    <p>@resetpmessage</p>
+}
+
 @code
 {
     private string username = "";
     private string password = "";
-
     private string message = "";
+    private bool showResetPassword = false;
+    private string resetUsername = "";
+    private string newPassword = "";
+    private string resetpmessage = "";
+    private async Task ResetPasswordAsync()
+    {
+        var response = await Http.PostAsJsonAsync(
+            "users/reset-password",
+            new
+            {
+                Username = resetUsername,
+                Password = newPassword
+            });
 
+        if (response.IsSuccessStatusCode)
+        {
+            resetpmessage = "Adgangskode nulstillet.";
+        }
+        else
+        {
+            resetpmessage = "Adgangskode ikke nulstillet.";
+        }
+    }
     private async Task LoginAsync()
     {
         var request = new
