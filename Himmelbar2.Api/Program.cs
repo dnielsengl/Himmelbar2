@@ -1,4 +1,5 @@
 using System.Data;
+using System.IO.Pipes;
 using System.Text.Json.Schema;
 using Himmelbar2.Api.Persistence;
 using Himmelbar2.Domain;
@@ -58,6 +59,11 @@ var savedOrder = await storage.LoadAsync<List<Order>>(orderPath)
     ?? new List<Order>();
 var orders = new System.Collections.Concurrent.ConcurrentBag<Order>(savedOrder);
 
+var userPath = "users.json";
+
+var users = await storage.LoadAsync<List<User>>(userPath)
+    ?? new List<User>();
+
 var nextOrderId = orders.Any()
     ? orders.Max(o => o.Id)
     : 0;
@@ -69,7 +75,11 @@ app.MapPost("/orders", async (CreateOrderRequest request) =>
     if (cocktail == null)
     return Results.NotFound();
 
-    var order = new Order { TableNumber = request.TableNumber};
+    var order = new Order
+    {
+        TableNumber = request.TableNumber,
+        UserId = request.UserId
+    };
 
     if (!OrderService.AddCockTail(order, cocktail, request.Quantity))
     return Results.BadRequest("Invalid quantity or insufficient stock");
@@ -98,7 +108,51 @@ app.MapGet("/orders/{id}", (int id) =>
     return Results.Ok(order);
 });
 
+app.MapGet("/orders/users/{userId:int}", (int userId)=>
+{
+    return orders.Where(o => o.UserId == userId).ToList();
+});
+
+app.MapPost("/register", async (User user) =>
+{
+    if (users.Any(u => u.Username == user.Username))
+    return Results.Conflict("Username already exists");
+
+    user.Id = users.Count == 0
+    ? 1
+    : users.Max(u => u.Id) + 1;
+
+    var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<User>();
+
+    user.PasswordHash = hasher.HashPassword(user, user.PasswordHash);
+
+    users.Add(user);
+
+    await storage.SaveAsync(userPath, users);
+
+    return Results.Ok(new { user.Id, user.Username });
+});
+
+app.MapPost("/login", (User request) =>
+{
+    var user = users.FirstOrDefault(u =>
+    u.Username == request.Username);
+
+    if(user == null)
+    return Results.Unauthorized();
+
+    var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<User>();
+
+    var result = hasher.VerifyHashedPassword(
+        user, user.PasswordHash, request.PasswordHash);
+    
+    if (result == Microsoft.AspNetCore.Identity.PasswordVerificationResult.Failed)
+    return Results.Unauthorized();
+
+    return Results.Ok(new { user.Id, user.Username});
+});
+
 app.Run();
 
-public record CreateOrderRequest(int TableNumber, int CocktailId, int Quantity);
+public record CreateOrderRequest(int TableNumber, int CocktailId, int Quantity, int UserId);
 
