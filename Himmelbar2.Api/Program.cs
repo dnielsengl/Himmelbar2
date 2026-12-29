@@ -60,31 +60,15 @@ var nextOrderId = orders.Any()
     ? orders.Max(o => o.Id)
     : 0;
 
-app.MapPost("/orders", async (CreateOrderRequest request) =>
-{
-    var cocktail = cocktails.Find(c => c.Id == request.CocktailId);
-
-    if (cocktail == null)
-    return Results.NotFound();
-
-    var order = new Order
-    {
-        TableNumber = request.TableNumber,
-        UserId = request.UserId
-    };
-
-    if (!OrderService.AddCockTail(order, cocktail, request.Quantity))
-    return Results.BadRequest("Invalid quantity or insufficient stock");
-
-    order.Id = Interlocked.Increment(ref nextOrderId);
-    orders.Add(order);
-
-    await storage.SaveAsync(cocktailsPath, cocktails);
-
-    await storage.SaveAsync(orderPath, orders);
-
-    return Results.Created($"/orders/{order.Id}", order);
-});
+app.MapOrderEndpoints(
+    cocktails,
+    orders,
+    OrderService,
+    storage,
+    cocktailsPath,
+    orderPath,
+    nextOrderId
+);
 
 app.MapGet("/orders", () => orders);
 
@@ -105,25 +89,7 @@ app.MapGet("/orders/users/{userId:int}", (int userId)=>
     return orders.Where(o => o.UserId == userId).ToList();
 });
 
-app.MapPost("/register", async (User user) =>
-{
-    if (users.Any(u => u.Username == user.Username))
-    return Results.Conflict("Username already exists");
-
-    user.Id = users.Count == 0
-    ? 1
-    : users.Max(u => u.Id) + 1;
-
-    var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<User>();
-
-    user.PasswordHash = hasher.HashPassword(user, user.PasswordHash);
-
-    users.Add(user);
-
-    await storage.SaveAsync(userPath, users);
-
-    return Results.Ok(new { user.Id, user.Username });
-});
+app.MapUserEndPoints(users, storage, userPath);
 
 app.MapPost("/login", (User request) =>
 {
