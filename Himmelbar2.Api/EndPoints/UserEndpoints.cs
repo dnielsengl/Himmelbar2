@@ -1,5 +1,6 @@
 using System.Text.Json.Schema;
 using Himmelbar2.Api.Persistence;
+using Microsoft.AspNetCore.Identity.Data;
 
 namespace Himmelbar2.Api.EndPoints;
 
@@ -30,5 +31,23 @@ public static class UserEndPoints
 
             return Results.Ok(new { user.Id, user.Username });
         });
+
+        app.MapPost("/users/reset-password", async (ResetPasswordRequest request) =>
+        {
+            var user = users.FirstOrDefault(u => u.Username == request.Username);
+
+            if (user == null)
+                return Results.NotFound("User not found");
+            
+            var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<User>();
+
+            user.PasswordHash = hasher.HashPassword(user, request.Password);
+
+            await storage.SaveAsync(userPath, users);
+
+            return Results.Ok("Password reset successful");
+        });
     }    
 }
+
+public record ResetPasswordRequest(string Username, string Password);

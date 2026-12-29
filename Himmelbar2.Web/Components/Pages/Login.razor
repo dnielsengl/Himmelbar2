@@ -53,7 +53,7 @@
     private async Task ResetPasswordAsync()
     {
         var response = await Http.PostAsJsonAsync(
-            "users/reset-password",
+            "http://localhost:5274/users/reset-password",
             new
             {
                 Username = resetUsername,
