@@ -1,7 +1,20 @@
+using System.Data;
+using System.Text.Json.Schema;
+using Himmelbar2.Api.Persistence;
 using Himmelbar2.Domain;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Services.AddSingleton<JsonStorage>();
+
 var app = builder.Build();
+
+var storage = app.Services.GetRequiredService<JsonStorage>();
+string dataDirectory = Path.Combine(app.Environment.ContentRootPath, "Data");
+
+Directory.CreateDirectory(dataDirectory);
+string cocktailsPath = Path.Combine(dataDirectory, "cocktails.json");
+string orderPath = Path.Combine(dataDirectory, "orders.json");
+
 
 var cocktails = new List<Cocktail>
 {
@@ -22,6 +35,11 @@ var cocktails = new List<Cocktail>
     }
 };
 
+cocktails = await storage.LoadAsync<List<Cocktail>>(cocktailsPath)
+    ?? cocktails;
+
+await storage.SaveAsync(cocktailsPath, cocktails);
+
 app.MapGet("/cocktails", () => cocktails);
 
 app.MapGet("/cocktails/{id}", (int id) =>
@@ -38,7 +56,7 @@ var OrderService = new OrderService();
 var orders = new System.Collections.Concurrent.ConcurrentBag<Order>();
 var nextOrderId = 0;
 
-app.MapPost("/orders", (CreateOrderRequest request) =>
+app.MapPost("/orders", async (CreateOrderRequest request) =>
 {
     var cocktail = cocktails.Find(c => c.Id == request.CocktailId);
 
@@ -52,6 +70,8 @@ app.MapPost("/orders", (CreateOrderRequest request) =>
 
     order.Id = Interlocked.Increment(ref nextOrderId);
     orders.Add(order);
+
+    await storage.SaveAsync(cocktailsPath, cocktail);
 
     return Results.Created($"/orders/{order.Id}", order);
 });
