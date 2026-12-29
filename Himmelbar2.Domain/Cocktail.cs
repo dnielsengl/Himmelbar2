@@ -19,6 +19,8 @@ public class Cocktail
             if (quantity <= 0 || quantity > StockQuantity)
             return false;
 
+            StockQuantity -= quantity;
+
             return true;
         }
     }
