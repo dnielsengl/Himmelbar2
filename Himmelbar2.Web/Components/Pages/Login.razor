@@ -1,0 +1,59 @@
+@page "/login"
+@rendermode InteractiveServer
+@using Himmelbar2.Web.Services
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject UserSession Session
+
+<h3>Login</h3>
+
+<div>
+    <label>Username</label>
+    <input @bind="username" />
+</div>
+
+<div>
+    <label>Password</label>
+    <input type="password" @bind="password"/>
+</div>
+
+<button @onclick="LoginAsync">Login</button>
+
+<p>@message</p>
+
+@code
+{
+    private string username = "";
+    private string password = "";
+
+    private string message = "";
+
+    private async Task LoginAsync()
+    {
+        var request = new
+        {
+            Username = username,
+            PasswordHash = password
+        };
+
+        var response = await Http.PostAsJsonAsync(
+            "http://localhost:5274/login", request);
+
+        if (response.IsSuccessStatusCode)
+        {
+            var user = await response.Content
+                .ReadFromJsonAsync<UserSession>();
+
+            if (user != null)
+            {
+                Session.UserId = user.UserId;
+                Session.Username = user.Username;
+                message = $"Login successful! \nWelcome {Session.Username} (ID: {Session.UserId})";
+            }
+        }
+        else
+        {
+            message = "Login failed";
+        }
+    }
+}

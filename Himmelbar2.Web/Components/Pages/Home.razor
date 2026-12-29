@@ -1,8 +1,19 @@
 ﻿@page "/"
 @rendermode InteractiveServer
+@using Himmelbar2.Web.Services
 @inject IHttpClientFactory HttpClientFactory
+@inject UserSession Session
 
 <h1>Himmelbar</h1>
+
+@if (Session.IsLoggedIn)
+{
+    <p>Welcome @Session.Username</p>
+}
+else
+{
+    <a href="/login">Login</a>
+}
 
 @foreach (var cocktail in cocktails)
 {

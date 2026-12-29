@@ -1,4 +1,5 @@
 using Himmelbar2.Web.Components;
+using Himmelbar2.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,8 @@ builder.Services.AddHttpClient("Bar", client =>
 {
    client.BaseAddress = new Uri(builder.Configuration["ApiUrl"] ?? "http://localhost:5274"); 
 });
+
+builder.Services.AddScoped<UserSession>();
 
 var app = builder.Build();
 
