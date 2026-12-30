@@ -17,13 +17,18 @@ public static class OrderEndPoints
         string orderPath,
         int nextOrderId)
     {
+        var orderSemaphore = new SemaphoreSlim(1, 1);
+
         app.MapPost("/orders", async (CreateOrderRequest request) =>
         {
+            await orderSemaphore.WaitAsync();
+                
             var cocktail = cocktails.Find(c => c.Id == request.CocktailId);
 
             if (cocktail == null)
             return Results.NotFound();
-
+            try
+            {
             var order = new Order
             {
                 TableNumber = request.TableNumber,
@@ -41,6 +46,12 @@ public static class OrderEndPoints
             await storage.SaveAsync(orderPath, orders);
 
             return Results.Created($"/orders/{order.Id}", order);
+            }
+            finally
+            {
+                orderSemaphore.Release();
+            }
         });
+        
     }
 }

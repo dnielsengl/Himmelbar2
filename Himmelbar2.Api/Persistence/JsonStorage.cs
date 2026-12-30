@@ -4,22 +4,42 @@ namespace Himmelbar2.Api.Persistence;
 
 public class JsonStorage
 {
+    private readonly SemaphoreSlim _semaphore = new(1,1);
     public async Task SaveAsync<T>(string filepath, T data)
     {
-        string json = JsonSerializer.Serialize(data);
+        await _semaphore.WaitAsync();
 
-        await File.WriteAllTextAsync(filepath, json);
+        try
+        {
+            string json = JsonSerializer.Serialize(data);
+
+            await File.WriteAllTextAsync(filepath, json);
+        }
+        
+        finally
+        {
+            _semaphore.Release();
+        }
     }
 
     public async Task<T?> LoadAsync<T>(string filepath)
     {
-        if(!File.Exists(filepath))
+        await _semaphore.WaitAsync();
+        
+        try
         {
-            return default;
+            if (!File.Exists(filepath))
+            {
+                return default;
+            }
+
+            string json = await File.ReadAllTextAsync(filepath);
+
+            return JsonSerializer.Deserialize<T>(json);
         }
-
-        string json = await File.ReadAllTextAsync(filepath);
-
-        return JsonSerializer.Deserialize<T>(json);
+        finally
+        {
+            _semaphore.Release();
+        }
     }
 }
