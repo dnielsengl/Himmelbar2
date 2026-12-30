@@ -16,12 +16,12 @@ else
 {
     <p>bestillinger for @Session.Username</p>
 
-    @foreach (var order in orders)
+    @foreach (var order in orders.OrderByDescending(o => o.CreatedAt))
     {
         <div>
             <p class="mb-0 lh-sm">
                 Ordre: @order.Id<br />
-                Tidspunkt: @order.Created.ToLocalTime().ToString("dd-mm-yyyy HH:mm:ss")<br />
+                Tidspunkt: @order.CreatedAt.ToLocalTime().ToString("dd-MM-yyyy HH:mm:ss")<br />
                 Bord: @order.Tablenumber<br />
                 Total: @order.TotalPrice<br />
             </p>
@@ -49,6 +49,6 @@ else
         public int Id {get; set;}
         public int Tablenumber {get; set;}
         public decimal TotalPrice {get; set;}
-        public DateTime Created {get; set;}
+        public DateTime CreatedAt {get; set;}
     }
 }

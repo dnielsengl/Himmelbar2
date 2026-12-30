@@ -5,7 +5,9 @@ services:
       dockerfile: Himmelbar2.Api/Dockerfile
     ports:
       - "5274:8080"
-
+    volumes:
+      - ./docker-data:/app/Data
+      - ./docker-data/users.json:/app/users.json
 
   web:
     build:
@@ -17,3 +19,8 @@ services:
       - "5202:8080"
     depends_on:
       - api
+    volumes:
+      - protection-keys:/root/.aspnet/DataProtection-Keys
+
+volumes:
+  protection-keys:

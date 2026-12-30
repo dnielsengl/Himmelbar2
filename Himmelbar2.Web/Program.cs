@@ -12,6 +12,9 @@ builder.Services.AddHttpClient("Bar", client =>
    client.BaseAddress = new Uri(builder.Configuration["ApiUrl"] ?? "http://localhost:5274"); 
 });
 
+builder.Services.AddScoped<HttpClient>(sp =>
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient("Bar"));
+
 builder.Services.AddScoped<UserSession>();
 
 var app = builder.Build();
