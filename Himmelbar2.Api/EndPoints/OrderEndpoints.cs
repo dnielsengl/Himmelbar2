@@ -17,12 +17,10 @@ public static class OrderEndPoints
         string orderPath,
         int nextOrderId)
     {
-        // NYT: Beskytter bestillingsprocessen
         var orderSemaphore = new SemaphoreSlim(1, 1);
 
         app.MapPost("/orders", async (CreateOrderRequest request) =>
         {
-            // NYT: Vent på adgang
             await orderSemaphore.WaitAsync();
 
             try
@@ -52,7 +50,6 @@ public static class OrderEndPoints
             }
             finally
             {
-                // NYT: Frigiv adgang
                 orderSemaphore.Release();
             }
         });
