@@ -17,41 +17,44 @@ public static class OrderEndPoints
         string orderPath,
         int nextOrderId)
     {
+        // NYT: Beskytter bestillingsprocessen
         var orderSemaphore = new SemaphoreSlim(1, 1);
 
         app.MapPost("/orders", async (CreateOrderRequest request) =>
         {
+            // NYT: Vent på adgang
             await orderSemaphore.WaitAsync();
-                
-            var cocktail = cocktails.Find(c => c.Id == request.CocktailId);
 
-            if (cocktail == null)
-            return Results.NotFound();
             try
             {
-            var order = new Order
-            {
-                TableNumber = request.TableNumber,
-                UserId = request.UserId
-            };
+                var cocktail = cocktails.Find(c => c.Id == request.CocktailId);
 
-            if (!OrderService.AddCockTail(order, cocktail, request.Quantity))
-            return Results.BadRequest("Invalid quantity or insufficient stock");
+                if (cocktail == null)
+                    return Results.NotFound();
 
-            order.Id = Interlocked.Increment(ref nextOrderId);
-            orders.Add(order);
+                var order = new Order
+                {
+                    TableNumber = request.TableNumber,
+                    UserId = request.UserId
+                };
 
-            await storage.SaveAsync(CocktailsPath, cocktails);
+                if (!OrderService.AddCockTail(order, cocktail, request.Quantity))
+                    return Results.BadRequest("Invalid quantity or insufficient stock");
 
-            await storage.SaveAsync(orderPath, orders);
+                order.Id = Interlocked.Increment(ref nextOrderId);
+                orders.Add(order);
 
-            return Results.Created($"/orders/{order.Id}", order);
+                await storage.SaveAsync(CocktailsPath, cocktails);
+
+                await storage.SaveAsync(orderPath, orders);
+
+                return Results.Created($"/orders/{order.Id}", order);
             }
             finally
             {
+                // NYT: Frigiv adgang
                 orderSemaphore.Release();
             }
         });
-        
     }
 }
